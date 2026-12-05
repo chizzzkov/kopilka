@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Копилка</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#fff);
+  --bg2:var(--tg-theme-secondary-bg-color,#f2f2f6);
+  --tx:var(--tg-theme-text-color,#111);
+  --hint:var(--tg-theme-hint-color,#8a8a8e);
+  --acc:var(--tg-theme-button-color,#2f7cf6);
+  --acctx:var(--tg-theme-button-text-color,#fff);
+  --red:#e0483e;--green:#2e9e5b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:15px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg2);color:var(--tx)}
+main{max-width:520px;margin:0 auto;padding:12px 12px 40px}
+.card{background:var(--bg);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+h2{font-size:13px;font-weight:600;color:var(--hint);text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+.big{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--hint);font-size:13px}
+.bar{height:10px;background:var(--bg2);border-radius:6px;overflow:hidden;margin:10px 0 6px}
+.bar>i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0}
+.row+.row{border-top:1px solid var(--bg2)}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--red)}.pos{color:var(--green)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+button{font:inherit;border:0;border-radius:12px;padding:12px;background:var(--acc);color:var(--acctx);font-weight:600;cursor:pointer}
+button.ghost{background:var(--bg);color:var(--acc)}
+button.small{padding:6px 10px;font-size:13px;border-radius:9px}
+button.link{background:none;color:var(--acc);padding:4px 0;font-weight:500}
+.op{display:flex;gap:10px;align-items:center;padding:8px 0}
+.op+.op{border-top:1px solid var(--bg2)}
+.op .t{flex:1;min-width:0}
+.op .t div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op .x{background:none;color:var(--hint);padding:4px 6px;font-weight:400}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.sheet .in{background:var(--bg);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px 16px 24px}
+.sheet h3{margin:0 0 12px;font-size:18px}
+label{display:block;font-size:13px;color:var(--hint);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--bg2);background:var(--bg2);color:var(--tx)}
+textarea{min-height:90px;font-size:12px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--tx);font-size:14px}
+.chk input{width:auto}
+.acts{display:flex;gap:8px;margin-top:16px}.acts button{flex:1}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:6px}
+.note{font-size:12px;color:var(--hint);margin-top:6px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+<script>
+"use strict";
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+/* ---------- хранилище: облако Telegram (по кускам) + копия в localStorage ---------- */
+const CS = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") ? tg.CloudStorage : null;
+const CHUNK = 3500, LS = "kopilka_v1";
+const csGet = keys => new Promise((ok, no) => CS.getItems(keys, (e, v) => e ? no(e) : ok(v)));
+const csSet = (k, v) => new Promise((ok, no) => CS.setItem(k, v, e => e ? no(e) : ok()));
+const csDel = keys => new Promise(ok => CS.removeItems(keys, () => ok()));
+
+async function load() {
+  if (CS) {
+    try {
+      const n = +((await csGet(["n"])).n || 0);
+      if (n > 0) {
+        const keys = [...Array(n).keys()].map(i => "s" + i);
+        const v = await csGet(keys);
+        return JSON.parse(keys.map(k => v[k] || "").join(""));
+      }
+    } catch (e) { console.warn("cloud load", e); }
+  }
+  try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { return null; }
+}
+let saveTimer = null, savedN = 0;
+function save() {
+  const s = JSON.stringify(S);
+  try { localStorage.setItem(LS, s); } catch (e) {}
+  if (!CS) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      const parts = [];
+      for (let i = 0; i < s.length; i += CHUNK) parts.push(s.slice(i, i + CHUNK));
+      for (let i = 0; i < parts.length; i++) await csSet("s" + i, parts[i]);
+      await csSet("n", String(parts.length));
+      if (savedN > parts.length) await csDel([...Array(savedN - parts.length).keys()].map(i => "s" + (parts.length + i)));
+      savedN = parts.length;
+    } catch (e) { toast("Не сохранилось в облако Telegram: " + e); }
+  }, 300);
+}
+
+/* ---------- данные ---------- */
+// S = {goal:{amount,date}, rate, debts:[{id,name}], ops:[{id,d,t,a,debt,note}]}
+// a — копейки. Типы: dep пополнил, int проценты, take снял в долг, spend снял без долга,
+// repay вернул долг счёту, set сверка остатка, dmod изменение чужого долга (±), dpay отдал чужой долг со счёта
+let S = null;
+const SELF = "self";
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const rub = k => (k / 100).toLocaleString("ru-RU", { minimumFractionDigits: k % 100 ? 2 : 0, maximumFractionDigits: 2 }) + " ₽";
+const parseRub = s => { const v = parseFloat(String(s).replace(/\s| /g, "").replace(",", ".")); return isFinite(v) ? Math.round(v * 100) : NaN; };
+const fmtD = s => s.split("-").reverse().join(".");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+
+function calc() {
+  const ops = [...S.ops].sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
+  let bal = 0; const debt = {}; S.debts.forEach(d => debt[d.id] = 0);
+  for (const o of ops) {
+    if (o.t === "dep" || o.t === "int") bal += o.a;
+    else if (o.t === "take") { bal -= o.a; debt[SELF] += o.a; }
+    else if (o.t === "spend") bal -= o.a;
+    else if (o.t === "repay") { bal += o.a; debt[SELF] -= o.a; }
+    else if (o.t === "set") bal = o.a;
+    else if (o.t === "dmod") debt[o.debt] = (debt[o.debt] || 0) + o.a;
+    else if (o.t === "dpay") { bal -= o.a; debt[o.debt] = (debt[o.debt] || 0) - o.a; }
+  }
+  // чистый прирост за 30 дней (без сверок)
+  const from = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  let net30 = 0;
+  for (const o of ops) if (o.d > from) {
+    if (o.t === "dep" || o.t === "int" || o.t === "repay") net30 += o.a;
+    else if (o.t === "take" || o.t === "spend" || o.t === "dpay") net30 -= o.a;
+  }
+  return { bal, debt, net30 };
+}
+
+/* ---------- экран ---------- */
+const TYPES = { dep: "Пополнил", int: "Проценты", take: "Снял в долг", spend: "Трата без долга", repay: "Вернул долг счёту", set: "Сверка остатка", dmod: "Долг", dpay: "Отдал долг со счёта" };
+const SIGN = { dep: 1, int: 1, repay: 1, take: -1, spend: -1, dpay: -1, set: 0, dmod: 0 };
+let showAll = false;
+
+function render() {
+  const app = document.getElementById("app");
+  if (!S) { app.innerHTML = ""; return setupSheet(); }
+  const { bal, debt, net30 } = calc();
+  const G = S.goal.amount, left = Math.max(0, G - bal);
+  const days = Math.max(1, daysBetween(today(), S.goal.date));
+  const r = S.rate / 100;
+  // сколько откладывать: B*(1+r*d/365) + W*n*(1+r*d/730) = G
+  const weeks = days / 7, months = days / 30.44;
+  const need = Math.max(0, G - bal * (1 + r * days / 365)) / (1 + r * days / 730);
+  const perW = need / weeks, perM = need / months;
+  const fc = bal * (1 + r * days / 365) + net30 / 30 * days * (1 + r * days / 730);
+  const pct = Math.min(100, Math.max(0, bal / G * 100));
+  const selfDebt = debt[SELF] || 0;
+  const otherDebts = S.debts.filter(d => d.id !== SELF);
+  const totalDebt = Object.values(debt).reduce((a, b) => a + b, 0);
+  const ops = [...S.ops].sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0);
+  const shown = showAll ? ops : ops.slice(0, 15);
+
+  app.innerHTML = `
+  <div class="card">
+    <h2>На счёте</h2>
+    <div class="big">${rub(bal)}</div>
+    <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+    <div class="sub">${pct.toFixed(1)}% от ${rub(G)} · до ${fmtD(S.goal.date)} ${days} дн. · осталось ${rub(left)}</div>
+  </div>
+  <div class="grid">
+    <button data-a="dep">＋ Пополнил</button>
+    <button data-a="take">− Снял</button>
+    <button class="ghost" data-a="repay">Вернул долг</button>
+    <button class="ghost" data-a="set">Сверить остаток</button>
+  </div>
+  <div class="card">
+    <h2>Чтобы успеть</h2>
+    <div class="row"><span>Откладывать в неделю</span><b>${rub(Math.round(perW))}</b></div>
+    <div class="row"><span>Откладывать в месяц</span><b>${rub(Math.round(perM))}</b></div>
+    <div class="row"><span>Темп за 30 дней</span><b class="${net30 >= 0 ? "pos" : "neg"}">${net30 >= 0 ? "+" : ""}${rub(net30)}</b></div>
+    <div class="row"><span>Так будет к ${fmtD(S.goal.date)}</span><b class="${fc >= G ? "pos" : "neg"}">${rub(Math.round(fc))}</b></div>
+    <div class="note">С процентами ${S.rate}% годовых. Без снятий проценты делают часть работы за вас.</div>
+  </div>
+  <div class="card">
+    <h2>Долги · всего ${rub(totalDebt)}</h2>
+    <div class="row" data-debt="${SELF}"><span>Счёту-копилке (сам себе)</span><b class="${selfDebt > 0 ? "neg" : ""}">${rub(selfDebt)}</b></div>
+    ${otherDebts.map(d => `<div class="row" data-debt="${d.id}"><span>${esc(d.name)}</span><b class="${debt[d.id] > 0 ? "neg" : ""}">${rub(debt[d.id] || 0)}</b></div>`).join("")}
+    ${selfDebt > 0 ? `<div class="note">Если вернуть долг счёту, на нём будет ${rub(bal + selfDebt)}.</div>` : ""}
+    <button class="link" data-a="newdebt">＋ Добавить долг (кому / куда)</button>
+  </div>
+  <div class="card">
+    <h2>История</h2>
+    ${shown.length ? shown.map(o => {
+      const nm = o.t === "dmod" || o.t === "dpay" ? (S.debts.find(d => d.id === o.debt) || {}).name || "" : "";
+      const amt = o.t === "set" ? "= " + rub(o.a) : o.t === "dmod" ? (o.a > 0 ? "долг +" : "долг −") + rub(Math.abs(o.a)) : (SIGN[o.t] > 0 ? "+" : "−") + rub(o.a);
+      const cls = SIGN[o.t] > 0 ? "pos" : SIGN[o.t] < 0 ? "neg" : "";
+      return `<div class="op"><div class="t"><div>${TYPES[o.t]}${nm ? ": " + esc(nm) : ""}${o.note ? " · " + esc(o.note) : ""}</div><div class="sub">${fmtD(o.d)}</div></div><b class="${cls}">${amt}</b><button class="x" data-del="${o.id}">✕</button></div>`;
+    }).join("") : `<div class="sub">Пока пусто</div>`}
+    ${ops.length > 15 ? `<button class="link" data-a="all">${showAll ? "Свернуть" : "Показать всё (" + ops.length + ")"}</button>` : ""}
+  </div>
+  <div class="grid">
+    <button class="ghost" data-a="int">＋ Проценты</button>
+    <button class="ghost" data-a="spend">Трата без долга</button>
+    <button class="ghost" data-a="settings">Цель и ставка</button>
+    <button class="ghost" data-a="backup">Резервная копия</button>
+  </div>
+  ${CS ? "" : `<div class="note">Открыто вне Telegram — данные только в этом браузере.</div>`}`;
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-a],[data-del],[data-debt]");
+  if (!b) return;
+  if (b.dataset.del) return delOp(b.dataset.del);
+  if (b.dataset.debt) return debtSheet(b.dataset.debt);
+  const a = b.dataset.a;
+  if (a === "all") { showAll = !showAll; return render(); }
+  if (a === "newdebt") return newDebtSheet();
+  if (a === "settings") return settingsSheet();
+  if (a === "backup") return backupSheet();
+  opSheet(a);
+});
+
+/* ---------- формы ---------- */
+const sheet = document.getElementById("sheet"), sheetIn = document.getElementById("sheetIn");
+function open(html, onOk, okText = "Сохранить") {
+  sheetIn.innerHTML = html + `<div class="err" id="err"></div><div class="acts"><button class="ghost" id="cancel">Отмена</button><button id="ok">${okText}</button></div>`;
+  sheet.classList.add("on");
+  const first = sheetIn.querySelector("input:not([type=date]):not([type=checkbox]),textarea"); if (first) setTimeout(() => first.focus(), 50);
+  document.getElementById("cancel").onclick = close;
+  document.getElementById("ok").onclick = () => {
+    const msg = onOk();
+    if (msg) document.getElementById("err").textContent = msg;
+    else { close(); save(); render(); haptic(); }
+  };
+}
+function close() { sheet.classList.remove("on"); }
+sheet.addEventListener("click", e => { if (e.target === sheet && S) close(); });
+const v = id => document.getElementById(id).value;
+const haptic = () => tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
+function toast(m) { if (tg && tg.showAlert) tg.showAlert(m); else alert(m); }
+const amountField = (lbl = "Сумма, ₽") => `<label>${lbl}</label><input id="f_a" inputmode="decimal" placeholder="0">`;
+const dateField = () => `<label>Дата</label><input id="f_d" type="date" value="${today()}">`;
+
+const HINTS = {
+  dep: "Новые деньги на счёт.",
+  take: "Снял со счёта и собираетесь вернуть — растёт долг счёту.",
+  repay: "Вернули на счёт ранее снятое — долг счёту уменьшается.",
+  spend: "Снял на то, что возвращать не нужно (как поездка) — в долг не идёт.",
+  int: "Проценты от банка.",
+  set: "Введите, сколько сейчас на счёте по приложению банка. Остаток станет таким, долг не изменится."
+};
+function opSheet(t) {
+  open(`<h3>${TYPES[t]}</h3><div class="sub">${HINTS[t]}</div>
+    ${amountField(t === "set" ? "Остаток на счёте, ₽" : "Сумма, ₽")}
+    ${dateField()}
+    ${t === "set" ? "" : `<label>${t === "take" || t === "spend" ? "На что" : "Комментарий"}</label><input id="f_n" placeholder="необязательно">`}`,
+  () => {
+    const a = parseRub(v("f_a")), d = v("f_d");
+    if (!(a > 0) && !(t === "set" && a === 0)) return "Введите сумму";
+    if (!d) return "Укажите дату";
+    S.ops.push({ id: uid(), d, t, a, note: t === "set" ? "" : v("f_n").trim() });
+  });
+}
+function delOp(id) {
+  const o = S.ops.find(x => x.id === id); if (!o) return;
+  const go = ok => { if (!ok) return; S.ops = S.ops.filter(x => x.id !== id); save(); render(); };
+  const q = `Удалить запись «${TYPES[o.t]} ${rub(o.a)}» от ${fmtD(o.d)}?`;
+  if (tg && tg.showConfirm && tg.isVersionAtLeast("6.2")) tg.showConfirm(q, go); else go(confirm(q));
+}
+function newDebtSheet() {
+  open(`<h3>Новый долг</h3><div class="sub">Кому или куда вы должны — человеку, кредитке и т. п. Остаток на счёте не меняется.</div>
+    <label>Кому / куда</label><input id="f_name" placeholder="Например: Саша, кредитка">
+    ${amountField("Сколько должен, ₽")}${dateField()}`,
+  () => {
+    const name = v("f_name").trim(), a = parseRub(v("f_a")), d = v("f_d");
+    if (!name) return "Напишите, кому или куда";
+    if (!(a > 0)) return "Введите сумму";
+    const id = uid(); S.debts.push({ id, name });
+    S.ops.push({ id: uid(), d, t: "dmod", debt: id, a, note: "" });
+  });
+}
+function debtSheet(id) {
+  if (id === SELF) return toast("Долг счёту меняется сам: «Снял» в долг увеличивает его, «Вернул долг» уменьшает.");
+  const dd = S.debts.find(x => x.id === id); if (!dd) return;
+  const cur = calc().debt[id] || 0;
+  open(`<h3>${esc(dd.name)}</h3><div class="sub">Сейчас: ${rub(cur)}</div>
+    <label>Что произошло</label>
+    <select id="f_k"><option value="pay">Отдал часть / весь долг</option><option value="more">Занял ещё</option><option value="rm">Удалить этот долг совсем</option></select>
+    ${amountField()}${dateField()}
+    <label class="chk"><input type="checkbox" id="f_acc"> отдал деньгами со счёта-копилки</label>`,
+  () => {
+    const k = v("f_k");
+    if (k === "rm") { S.ops = S.ops.filter(o => o.debt !== id); S.debts = S.debts.filter(x => x.id !== id); return; }
+    const a = parseRub(v("f_a")), d = v("f_d");
+    if (!(a > 0)) return "Введите сумму";
+    if (k === "more") S.ops.push({ id: uid(), d, t: "dmod", debt: id, a, note: "" });
+    else if (document.getElementById("f_acc").checked) S.ops.push({ id: uid(), d, t: "dpay", debt: id, a, note: "" });
+    else S.ops.push({ id: uid(), d, t: "dmod", debt: id, a: -a, note: "" });
+  });
+}
+function settingsSheet() {
+  open(`<h3>Цель и ставка</h3>
+    <label>Цель, ₽</label><input id="f_g" inputmode="decimal" value="${S.goal.amount / 100}">
+    <label>К дате</label><input id="f_gd" type="date" value="${S.goal.date}">
+    <label>Ставка по счёту, % годовых</label><input id="f_r" inputmode="decimal" value="${S.rate}">`,
+  () => {
+    const g = parseRub(v("f_g")), gd = v("f_gd"), r = parseFloat(v("f_r").replace(",", "."));
+    if (!(g > 0) || !gd || !(r >= 0)) return "Проверьте поля";
+    S.goal = { amount: g, date: gd }; S.rate = r;
+  });
+}
+function backupSheet() {
+  const json = JSON.stringify(S);
+  open(`<h3>Резервная копия</h3>
+    <div class="sub">Скопируйте текст и сохраните, например, в «Избранное» Telegram. Чтобы восстановить — вставьте сюда сохранённый текст и нажмите «Восстановить».</div>
+    <textarea id="f_j">${esc(json)}</textarea>
+    <button class="link" id="copy">Скопировать</button>`,
+  () => {
+    const t = v("f_j").trim();
+    if (t === json) return;
+    try {
+      const n = JSON.parse(t);
+      if (!n || !Array.isArray(n.ops) || !Array.isArray(n.debts) || !n.goal) return "Это не копия копилки";
+      S = n;
+    } catch (e) { return "Не получилось прочитать текст"; }
+  }, "Восстановить");
+  document.getElementById("copy").onclick = () => {
+    const ta = document.getElementById("f_j"); ta.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(json) : Promise.reject()).then(() => toast("Скопировано"), () => { document.execCommand("copy"); toast("Скопировано"); });
+  };
+}
+function setupSheet() {
+  open(`<h3>Начнём</h3><div class="sub">Один раз введите стартовые цифры. Потом всё меняется операциями.</div>
+    ${amountField("Сейчас на счёте, ₽")}
+    <label>Уже должен счёту (снял и не вернул), ₽</label><input id="f_debt" inputmode="decimal" placeholder="0">
+    <label>Цель, ₽</label><input id="f_g" inputmode="decimal" value="1000000">
+    <label>К дате</label><input id="f_gd" type="date" value="2027-05-16">
+    <label>Ставка по счёту, % годовых</label><input id="f_r" inputmode="decimal" value="10">`,
+  () => {
+    const a = parseRub(v("f_a")), debt = parseRub(v("f_debt") || "0"), g = parseRub(v("f_g")), gd = v("f_gd"), r = parseFloat(v("f_r").replace(",", "."));
+    if (!(a >= 0)) return "Введите остаток";
+    if (!(debt >= 0)) return "Проверьте долг";
+    if (!(g > 0) || !gd || !(r >= 0)) return "Проверьте цель и ставку";
+    const d = today();
+    S = { goal: { amount: g, date: gd }, rate: r, debts: [{ id: SELF, name: "Счёту-копилке" }], ops: [{ id: uid(), d, t: "set", a, note: "" }] };
+    if (debt > 0) S.ops.push({ id: uid(), d, t: "dmod", debt: SELF, a: debt, note: "" });
+  }, "Начать");
+  document.getElementById("cancel").style.display = "none";
+}
+
+load().then(x => { S = x; render(); });
+</script>
+</body>
