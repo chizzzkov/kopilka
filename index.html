@@ -2,54 +2,134 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Копилка</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --bg:var(--tg-theme-bg-color,#fff);
-  --bg2:var(--tg-theme-secondary-bg-color,#f2f2f6);
-  --tx:var(--tg-theme-text-color,#111);
-  --hint:var(--tg-theme-hint-color,#8a8a8e);
-  --acc:var(--tg-theme-button-color,#2f7cf6);
-  --acctx:var(--tg-theme-button-text-color,#fff);
-  --red:#e0483e;--green:#2e9e5b;
+  --bg:#0e1013;--card:#171a1f;--card2:#1f232a;--line:rgba(255,255,255,.07);
+  --tx:#f3f5f7;--hint:#8a93a0;--acc:#3ddc97;--acctx:#04291a;--accsoft:rgba(61,220,151,.14);
+  --red:#ff6b6b;--redsoft:rgba(255,107,107,.14);--amber:#f5b94a;--ambersoft:rgba(245,185,74,.15);
+  --blue:#6aa8ff;--bluesoft:rgba(106,168,255,.15);
+  --hero:radial-gradient(120% 90% at 50% 0%,rgba(61,220,151,.20),rgba(61,220,151,0) 60%),#141a17;
+  --shadow:none;
+}
+html.light{
+  --bg:#f2f4f7;--card:#fff;--card2:#f1f3f6;--line:rgba(16,24,40,.07);
+  --tx:#12151a;--hint:#6b7380;--acc:#11a866;--acctx:#fff;--accsoft:rgba(17,168,102,.11);
+  --red:#e5484d;--redsoft:rgba(229,72,77,.10);--amber:#c98300;--ambersoft:rgba(201,131,0,.12);
+  --blue:#2f7cf6;--bluesoft:rgba(47,124,246,.10);
+  --hero:radial-gradient(120% 90% at 50% 0%,rgba(17,168,102,.16),rgba(17,168,102,0) 62%),#fff;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.04);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font:15px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg2);color:var(--tx)}
-main{max-width:520px;margin:0 auto;padding:12px 12px 40px}
-.card{background:var(--bg);border-radius:14px;padding:14px 16px;margin-bottom:10px}
-h2{font-size:13px;font-weight:600;color:var(--hint);text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
-.big{font-size:30px;font-weight:700;letter-spacing:-.01em}
-.sub{color:var(--hint);font-size:13px}
-.bar{height:10px;background:var(--bg2);border-radius:6px;overflow:hidden;margin:10px 0 6px}
-.bar>i{display:block;height:100%;background:var(--acc);border-radius:6px}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0}
-.row+.row{border-top:1px solid var(--bg2)}
-.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.neg{color:var(--red)}.pos{color:var(--green)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-button{font:inherit;border:0;border-radius:12px;padding:12px;background:var(--acc);color:var(--acctx);font-weight:600;cursor:pointer}
-button.ghost{background:var(--bg);color:var(--acc)}
-button.small{padding:6px 10px;font-size:13px;border-radius:9px}
-button.link{background:none;color:var(--acc);padding:4px 0;font-weight:500}
-.op{display:flex;gap:10px;align-items:center;padding:8px 0}
-.op+.op{border-top:1px solid var(--bg2)}
+html,body{background:var(--bg)}
+body{margin:0;font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+main{max-width:520px;margin:0 auto;padding:10px 14px calc(28px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.ttl{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+.ttl h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
+.ttl span{color:var(--hint);font-size:13px}
+.hint{color:var(--hint);font-size:13px}
+.pos{color:var(--acc)}.neg{color:var(--red)}
+
+/* hero */
+.hero{background:var(--hero);border-radius:24px;padding:18px 16px 16px;margin-bottom:12px;box-shadow:var(--shadow);text-align:center}
+.ringw{position:relative;width:212px;height:212px;margin:4px auto 6px}
+.ringw svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringw .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringw .lbl{font-size:12px;color:var(--hint);text-transform:uppercase;letter-spacing:.08em}
+.ringw .bal{font-size:30px;font-weight:800;margin:4px 0 2px;letter-spacing:-.02em}
+.ringw .of{font-size:13px;color:var(--hint)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.pill.ok{background:var(--accsoft);color:var(--acc)}
+.pill.bad{background:var(--ambersoft);color:var(--amber)}
+.meta{display:flex;justify-content:center;gap:18px;margin-top:12px;color:var(--hint);font-size:13px}
+.meta b{color:var(--tx);font-weight:600}
+
+/* actions */
+.acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 14px}
+.act{background:none;border:0;padding:0;color:var(--tx);font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer}
+.act i{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--card);box-shadow:var(--shadow);transition:transform .12s}
+.act:active i{transform:scale(.92)}
+.act i svg{width:24px;height:24px}
+.act.g i{background:var(--acc);color:var(--acctx)}
+.act.r i{color:var(--red)}.act.b i{color:var(--blue)}.act.a i{color:var(--amber)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.stat .k{font-size:12px;color:var(--hint);margin-bottom:6px}
+.stat .v{font-size:19px;font-weight:700}
+.stat .s{font-size:12px;color:var(--hint);margin-top:3px}
+
+/* debts */
+.debt{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer}
+.debt+.debt{border-top:1px solid var(--line)}
+.ico{width:40px;height:40px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center}
+.ico svg{width:20px;height:20px}
+.ico.g{background:var(--accsoft);color:var(--acc)}.ico.r{background:var(--redsoft);color:var(--red)}
+.ico.b{background:var(--bluesoft);color:var(--blue)}.ico.a{background:var(--ambersoft);color:var(--amber)}
+.debt .t{flex:1;min-width:0}
+.debt .t div:first-child{font-weight:600}
+.dbar{height:5px;background:var(--card2);border-radius:4px;margin-top:6px;overflow:hidden}
+.dbar i{display:block;height:100%;background:var(--red);border-radius:4px}
+.debt b{font-weight:700}
+.tip{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--hint);margin-top:8px}
+.tip b{color:var(--tx)}
+.lnk{background:none;border:0;color:var(--acc);font:inherit;font-weight:600;padding:10px 0 0;cursor:pointer}
+
+/* history */
+.day{font-size:12px;color:var(--hint);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 2px}
+.ttl+.day{margin-top:0}
+.op{display:flex;align-items:center;gap:12px;padding:9px 0}
 .op .t{flex:1;min-width:0}
-.op .t div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.op .x{background:none;color:var(--hint);padding:4px 6px;font-weight:400}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:9}
-.sheet.on{display:flex}
-.sheet .in{background:var(--bg);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px 16px 24px}
-.sheet h3{margin:0 0 12px;font-size:18px}
-label{display:block;font-size:13px;color:var(--hint);margin:10px 0 4px}
-input,select,textarea{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--bg2);background:var(--bg2);color:var(--tx)}
-textarea{min-height:90px;font-size:12px}
-.chk{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--tx);font-size:14px}
-.chk input{width:auto}
-.acts{display:flex;gap:8px;margin-top:16px}.acts button{flex:1}
-.err{color:var(--red);font-size:13px;min-height:18px;margin-top:6px}
-.note{font-size:12px;color:var(--hint);margin-top:6px}
+.op .t div:first-child{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op .t .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op b{font-weight:700;white-space:nowrap}
+.op .x{background:none;border:0;color:var(--hint);padding:6px;margin-right:-6px;cursor:pointer;opacity:.6}
+.empty{color:var(--hint);text-align:center;padding:18px 0}
+
+/* menu */
+.menu{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.mi{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--tx);font:inherit;padding:12px 16px;cursor:pointer;text-align:left}
+.mi+.mi{border-top:1px solid var(--line)}
+.mi span{flex:1}
+.mi .ch{color:var(--hint);flex:none;display:flex}
+.note{font-size:12px;color:var(--hint);text-align:center;margin-top:12px}
+
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9;opacity:0;pointer-events:none;transition:opacity .18s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .in{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .2s}
+.sheet.on .in{transform:none}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--card2);margin:0 auto 12px}
+.sheet h3{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;margin:10px 0 4px;gap:2px}
+.seg button{flex:1;border:0;background:none;color:var(--hint);font:inherit;font-size:13px;font-weight:600;padding:8px 2px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.amt{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:18px 0 8px}
+.amt input{font:inherit;font-size:40px;font-weight:800;letter-spacing:-.02em;text-align:right;border:0;background:none;color:var(--tx);width:1.2ch;min-width:1.2ch;max-width:270px;padding:0;outline:none;font-variant-numeric:tabular-nums}
+.amt input::placeholder{color:var(--hint);opacity:.5}
+.amt span{font-size:28px;font-weight:700;color:var(--hint)}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.chips button{border:0;background:var(--card2);color:var(--tx);font:inherit;font-size:13px;font-weight:600;padding:7px 11px;border-radius:999px;cursor:pointer}
+label{display:block;font-size:13px;color:var(--hint);margin:12px 0 5px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:13px;border:0;background:var(--card2);color:var(--tx);outline:none;-webkit-appearance:none;appearance:none}
+input[type=date]{min-height:46px}
+textarea{min-height:110px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;color:var(--tx)}
+.chk input{width:20px;height:20px;-webkit-appearance:checkbox;appearance:auto;accent-color:var(--acc)}
+.btns{display:flex;gap:10px;margin-top:18px}
+.btn{flex:1;border:0;border-radius:15px;padding:15px;font:inherit;font-weight:700;font-size:16px;background:var(--acc);color:var(--acctx);cursor:pointer}
+.btn.sec{background:var(--card2);color:var(--tx)}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px;text-align:center}
+.qrow{display:flex;align-items:center;gap:12px;padding:9px 0}
+.qrow+.qrow{border-top:1px solid var(--line)}
+.qrow span{flex:1;font-weight:500}
+.qrow button{border:0;background:var(--card2);color:var(--acc);font:inherit;font-size:13px;font-weight:600;padding:7px 11px;border-radius:10px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -58,10 +138,41 @@ textarea{min-height:90px;font-size:12px}
 <script>
 "use strict";
 const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+const ver = v => !!(tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v));
+
+/* ---------- тема ---------- */
+function applyTheme() {
+  const light = tg && tg.colorScheme ? tg.colorScheme === "light" : matchMedia("(prefers-color-scheme: light)").matches;
+  document.documentElement.classList.toggle("light", light);
+  if (ver("6.1")) {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); } catch (e) {}
+  }
+}
+applyTheme();
+if (tg) { tg.ready(); tg.expand(); tg.onEvent("themeChanged", applyTheme); }
+
+/* ---------- иконки ---------- */
+const I = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC = {
+  plus: I('<path d="M12 5v14M5 12h14"/>', 2.4),
+  minus: I('<path d="M5 12h14"/>', 2.4),
+  back: I('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
+  check: I('<path d="M20 6 9 17l-5-5"/>', 2.4),
+  pct: I('<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>'),
+  bag: I('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>'),
+  piggy: I('<path d="M19 9.5c1.2.6 2 1.7 2 3V14h-2a7 7 0 0 1-2 3v3h-3v-2h-4v2H7v-3a7 7 0 0 1-2.4-5H3V9h2a7 7 0 0 1 7-4h1.5"/><path d="M16 4.5V8"/><circle cx="16" cy="11" r=".6" fill="currentColor"/>'),
+  user: I('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  gear: I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 1.8),
+  save: I('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'),
+  bolt: I('<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>'),
+  x: I('<path d="M18 6 6 18M6 6l12 12"/>'),
+  chev: I('<path d="m9 18 6-6-6-6"/>'),
+  target: I('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>')
+};
 
 /* ---------- хранилище: облако Telegram (по кускам) + копия в localStorage ---------- */
-const CS = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") ? tg.CloudStorage : null;
+const CS = tg && tg.CloudStorage && ver("6.9") ? tg.CloudStorage : null;
 const CHUNK = 3500, LS = "kopilka_v1";
 const csGet = keys => new Promise((ok, no) => CS.getItems(keys, (e, v) => e ? no(e) : ok(v)));
 const csSet = (k, v) => new Promise((ok, no) => CS.setItem(k, v, e => e ? no(e) : ok()));
@@ -74,6 +185,7 @@ async function load() {
       if (n > 0) {
         const keys = [...Array(n).keys()].map(i => "s" + i);
         const v = await csGet(keys);
+        savedN = n;
         return JSON.parse(keys.map(k => v[k] || "").join(""));
       }
     } catch (e) { console.warn("cloud load", e); }
@@ -101,19 +213,24 @@ function save() {
 /* ---------- данные ---------- */
 // S = {goal:{amount,date}, rate, debts:[{id,name}], ops:[{id,d,t,a,debt,note}]}
 // a — копейки. Типы: dep пополнил, int проценты, take снял в долг, spend снял без долга,
-// repay вернул долг счёту, set сверка остатка, dmod изменение чужого долга (±), dpay отдал чужой долг со счёта
+// repay вернул долг счёту, set сверка остатка, dmod изменение долга (±), dpay отдал чужой долг со счёта
 let S = null;
 const SELF = "self";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
-const rub = k => (k / 100).toLocaleString("ru-RU", { minimumFractionDigits: k % 100 ? 2 : 0, maximumFractionDigits: 2 }) + " ₽";
-const parseRub = s => { const v = parseFloat(String(s).replace(/\s| /g, "").replace(",", ".")); return isFinite(v) ? Math.round(v * 100) : NaN; };
-const fmtD = s => s.split("-").reverse().join(".");
+const isoLocal = d => { d = new Date(d); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const today = () => isoLocal(new Date());
+const rub = (k, cur = true) => (k / 100).toLocaleString("ru-RU", { minimumFractionDigits: k % 100 ? 2 : 0, maximumFractionDigits: 2 }) + (cur ? " ₽" : "");
+const short = k => { const v = Math.abs(k / 100), s = k < 0 ? "−" : ""; return v >= 1e6 ? s + (v / 1e6).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " млн ₽" : v >= 1e4 ? s + Math.round(v / 1e3).toLocaleString("ru-RU") + " тыс ₽" : s + rub(Math.abs(k)); };
+const parseRub = s => { const v = parseFloat(String(s).replace(/[\s ₽]/g, "").replace(",", ".")); return isFinite(v) ? Math.round(v * 100) : NaN; };
+const MON = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+const fmtD = s => { const [y, m, d] = s.split("-"); return `${+d} ${MON[+m - 1]}${y !== today().slice(0, 4) ? " " + y : ""}`; };
+const dayLabel = s => { const t = today(), y = isoLocal(Date.now() - 864e5); return s === t ? "Сегодня" : s === y ? "Вчера" : fmtD(s); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+const byDate = (x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0;
 
 function calc() {
-  const ops = [...S.ops].sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
+  const ops = [...S.ops].sort(byDate);
   let bal = 0; const debt = {}; S.debts.forEach(d => debt[d.id] = 0);
   for (const o of ops) {
     if (o.t === "dep" || o.t === "int") bal += o.a;
@@ -124,91 +241,131 @@ function calc() {
     else if (o.t === "dmod") debt[o.debt] = (debt[o.debt] || 0) + o.a;
     else if (o.t === "dpay") { bal -= o.a; debt[o.debt] = (debt[o.debt] || 0) - o.a; }
   }
-  // чистый прирост за 30 дней (без сверок)
-  const from = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  const from = isoLocal(Date.now() - 30 * 864e5);
   let net30 = 0;
   for (const o of ops) if (o.d > from) {
     if (o.t === "dep" || o.t === "int" || o.t === "repay") net30 += o.a;
     else if (o.t === "take" || o.t === "spend" || o.t === "dpay") net30 -= o.a;
   }
-  return { bal, debt, net30 };
+  const start = ops.find(o => o.t === "set");
+  return { bal, debt, net30, start };
 }
 
 /* ---------- экран ---------- */
-const TYPES = { dep: "Пополнил", int: "Проценты", take: "Снял в долг", spend: "Трата без долга", repay: "Вернул долг счёту", set: "Сверка остатка", dmod: "Долг", dpay: "Отдал долг со счёта" };
+const TYPES = { dep: "Пополнил", int: "Проценты", take: "Снял в долг", spend: "Трата без долга", repay: "Вернул долг", set: "Сверка остатка", dmod: "Долг", dpay: "Отдал долг со счёта" };
 const SIGN = { dep: 1, int: 1, repay: 1, take: -1, spend: -1, dpay: -1, set: 0, dmod: 0 };
+const OPICO = { dep: ["plus", "g"], int: ["pct", "g"], repay: ["back", "g"], take: ["minus", "r"], spend: ["bag", "a"], dpay: ["user", "r"], set: ["check", "b"], dmod: ["user", "b"] };
 let showAll = false;
+
+function ring(pct, planPct) {
+  const R = 92, C = 2 * Math.PI * R, p = Math.max(0, Math.min(1, pct / 100));
+  let tick = "";
+  if (planPct != null) {
+    const a = Math.max(0, Math.min(1, planPct / 100)) * 2 * Math.PI;
+    const x1 = 106 + Math.cos(a) * (R - 13), y1 = 106 + Math.sin(a) * (R - 13), x2 = 106 + Math.cos(a) * (R + 13), y2 = 106 + Math.sin(a) * (R + 13);
+    tick = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--tx)" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/>`;
+  }
+  return `<svg viewBox="0 0 212 212"><circle cx="106" cy="106" r="${R}" fill="none" stroke="var(--card2)" stroke-width="16"/>
+    <circle cx="106" cy="106" r="${R}" fill="none" stroke="var(--acc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}"/>${tick}</svg>`;
+}
 
 function render() {
   const app = document.getElementById("app");
   if (!S) { app.innerHTML = ""; return setupSheet(); }
-  const { bal, debt, net30 } = calc();
+  const { bal, debt, net30, start } = calc();
   const G = S.goal.amount, left = Math.max(0, G - bal);
   const days = Math.max(1, daysBetween(today(), S.goal.date));
   const r = S.rate / 100;
   // сколько откладывать: B*(1+r*d/365) + W*n*(1+r*d/730) = G
-  const weeks = days / 7, months = days / 30.44;
   const need = Math.max(0, G - bal * (1 + r * days / 365)) / (1 + r * days / 730);
-  const perW = need / weeks, perM = need / months;
-  const fc = bal * (1 + r * days / 365) + net30 / 30 * days * (1 + r * days / 730);
-  const pct = Math.min(100, Math.max(0, bal / G * 100));
+  const perW = need / (days / 7), perM = need / (days / 30.44);
+  // темп: за последние 30 дней, а пока данных меньше — за сколько есть (прогноз — только с недели данных)
+  const win = start ? Math.max(1, Math.min(30, daysBetween(start.d, today()))) : 30;
+  const enough = !start || daysBetween(start.d, today()) >= 7;
+  const fc = bal * (1 + r * days / 365) + net30 / win * days * (1 + r * days / 730);
+  const pct = bal / G * 100;
+  // план: равномерно от стартового остатка к цели
+  let plan = null;
+  if (start) {
+    const tot = daysBetween(start.d, S.goal.date), el = daysBetween(start.d, today());
+    if (tot > 0) plan = start.a + (G - start.a) * Math.max(0, Math.min(1, el / tot));
+  }
+  const diff = plan == null ? 0 : bal - plan;
   const selfDebt = debt[SELF] || 0;
   const otherDebts = S.debts.filter(d => d.id !== SELF);
-  const totalDebt = Object.values(debt).reduce((a, b) => a + b, 0);
-  const ops = [...S.ops].sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0);
-  const shown = showAll ? ops : ops.slice(0, 15);
+  const totalDebt = Object.values(debt).reduce((a, b) => a + Math.max(0, b), 0);
+  const maxDebt = Math.max(1, ...Object.values(debt));
+  const ops = [...S.ops].sort((x, y) => -byDate(x, y));
+  const shown = showAll ? ops : ops.slice(0, 12);
+
+  let hist = "", lastDay = "";
+  for (const o of shown) {
+    if (o.d !== lastDay) { hist += `<div class="day">${dayLabel(o.d)}</div>`; lastDay = o.d; }
+    const nm = o.t === "dmod" || o.t === "dpay" ? (S.debts.find(d => d.id === o.debt) || {}).name || "" : "";
+    const title = o.t === "dmod" ? (o.debt === SELF ? "Долг счёту" : "Долг: " + nm) : TYPES[o.t] + (o.t === "dpay" && nm ? ": " + nm : "");
+    const sub = o.note || (o.t === "dmod" ? (o.a > 0 ? "стало больше" : "стало меньше") : o.t === "set" ? "остаток по банку" : "");
+    const amt = o.t === "set" ? rub(o.a) : o.t === "dmod" ? (o.a > 0 ? "+" : "−") + rub(Math.abs(o.a)) : (SIGN[o.t] > 0 ? "+" : "−") + rub(o.a);
+    const cls = SIGN[o.t] > 0 ? "pos" : "";
+    const [ic, col] = OPICO[o.t];
+    hist += `<div class="op"><div class="ico ${col}">${IC[ic]}</div><div class="t"><div>${esc(title)}</div>${sub ? `<div class="hint">${esc(sub)}</div>` : ""}</div><b class="num ${cls}">${amt}</b><button class="x" data-del="${o.id}" aria-label="Удалить">${IC.x.replace("<svg", '<svg width="16" height="16"')}</button></div>`;
+  }
 
   app.innerHTML = `
+  <section class="hero">
+    <div class="ringw">${ring(pct, plan == null ? null : plan / G * 100)}
+      <div class="c"><div class="lbl">на счёте</div><div class="bal num">${rub(Math.round(bal / 100) * 100)}</div><div class="of">${Math.max(0, pct).toFixed(1).replace(".", ",")}% из ${short(G)}</div></div>
+    </div>
+    ${plan == null ? "" : Math.abs(diff) < 100000
+      ? `<span class="pill ok">${IC.check.replace("<svg", '<svg width="15" height="15"')} Идёшь по плану</span>`
+      : diff > 0
+      ? `<span class="pill ok">${IC.check.replace("<svg", '<svg width="15" height="15"')} Опережаешь план на ${short(diff)}</span>`
+      : `<span class="pill bad">Отстаёшь от плана на ${short(-diff)}</span>`}
+    <div class="meta"><span>осталось <b class="num">${short(left)}</b></span><span><b>${days}</b> дн. до ${fmtD(S.goal.date)}</span></div>
+  </section>
+
+  <div class="acts4">
+    <button class="act g" data-a="dep"><i>${IC.plus}</i>Пополнил</button>
+    <button class="act r" data-a="take"><i>${IC.minus}</i>Снял</button>
+    <button class="act b" data-a="repay"><i>${IC.back}</i>Вернул</button>
+    <button class="act a" data-a="set"><i>${IC.check}</i>Сверить</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">Откладывать в неделю</div><div class="v num">${short(Math.round(perW))}</div><div class="s">в месяц ${short(Math.round(perM))}</div></div>
+    <div class="stat"><div class="k">Темп за ${win < 30 ? win + " дн." : "30 дней"}</div><div class="v num ${net30 >= 0 ? "pos" : "neg"}">${net30 >= 0 ? "+" : ""}${short(net30)}</div><div class="s">чистый прирост</div></div>
+    <div class="stat"><div class="k">Прогноз к цели</div>${enough
+      ? `<div class="v num ${fc >= G ? "pos" : ""}">${short(Math.round(fc))}</div><div class="s">${fc >= G ? "успеваешь" : "не хватит " + short(Math.round(G - fc))}</div>`
+      : `<div class="v" style="color:var(--hint)">—</div><div class="s">появится через неделю записей</div>`}</div>
+    <div class="stat"><div class="k">Банк доплатит</div><div class="v num pos">+${short(Math.round(bal * r * days / 365 + need * r * days / 730))}</div><div class="s">проценты до ${fmtD(S.goal.date).replace(/ \d{4}$/, "")}</div></div>
+  </div>
+
   <div class="card">
-    <h2>На счёте</h2>
-    <div class="big">${rub(bal)}</div>
-    <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-    <div class="sub">${pct.toFixed(1)}% от ${rub(G)} · до ${fmtD(S.goal.date)} ${days} дн. · осталось ${rub(left)}</div>
+    <div class="ttl"><h2>Долги</h2><span class="num">${rub(totalDebt)}</span></div>
+    <div class="debt" data-debt="${SELF}"><div class="ico g">${IC.piggy}</div><div class="t"><div>Счёту-копилке</div><div class="hint">сам себе</div>${selfDebt > 0 ? `<div class="dbar"><i style="width:${(selfDebt / maxDebt * 100).toFixed(1)}%"></i></div>` : ""}</div><b class="num ${selfDebt > 0 ? "neg" : ""}">${rub(selfDebt)}</b></div>
+    ${otherDebts.map(d => { const a = debt[d.id] || 0; return `<div class="debt" data-debt="${d.id}"><div class="ico b">${IC.user}</div><div class="t"><div>${esc(d.name)}</div>${a > 0 ? `<div class="dbar"><i style="width:${(a / maxDebt * 100).toFixed(1)}%"></i></div>` : ""}</div><b class="num ${a > 0 ? "neg" : ""}">${rub(a)}</b></div>`; }).join("")}
+    ${selfDebt > 0 ? `<div class="tip">Вернёшь долг счёту — на нём будет <b class="num">${rub(bal + selfDebt)}</b></div>` : ""}
+    <button class="lnk" data-a="newdebt">+ Добавить долг</button>
   </div>
-  <div class="grid">
-    <button data-a="dep">＋ Пополнил</button>
-    <button data-a="take">− Снял</button>
-    <button class="ghost" data-a="repay">Вернул долг</button>
-    <button class="ghost" data-a="set">Сверить остаток</button>
-  </div>
+
   <div class="card">
-    <h2>Чтобы успеть</h2>
-    <div class="row"><span>Откладывать в неделю</span><b>${rub(Math.round(perW))}</b></div>
-    <div class="row"><span>Откладывать в месяц</span><b>${rub(Math.round(perM))}</b></div>
-    <div class="row"><span>Темп за 30 дней</span><b class="${net30 >= 0 ? "pos" : "neg"}">${net30 >= 0 ? "+" : ""}${rub(net30)}</b></div>
-    <div class="row"><span>Так будет к ${fmtD(S.goal.date)}</span><b class="${fc >= G ? "pos" : "neg"}">${rub(Math.round(fc))}</b></div>
-    <div class="note">С процентами ${S.rate}% годовых. Без снятий проценты делают часть работы за вас.</div>
+    <div class="ttl"><h2>История</h2><span>${ops.length ? ops.length + " зап." : ""}</span></div>
+    ${hist || `<div class="empty">Пока пусто</div>`}
+    ${ops.length > 12 ? `<button class="lnk" data-a="all">${showAll ? "Свернуть" : "Показать всё"}</button>` : ""}
   </div>
-  <div class="card">
-    <h2>Долги · всего ${rub(totalDebt)}</h2>
-    <div class="row" data-debt="${SELF}"><span>Счёту-копилке (сам себе)</span><b class="${selfDebt > 0 ? "neg" : ""}">${rub(selfDebt)}</b></div>
-    ${otherDebts.map(d => `<div class="row" data-debt="${d.id}"><span>${esc(d.name)}</span><b class="${debt[d.id] > 0 ? "neg" : ""}">${rub(debt[d.id] || 0)}</b></div>`).join("")}
-    ${selfDebt > 0 ? `<div class="note">Если вернуть долг счёту, на нём будет ${rub(bal + selfDebt)}.</div>` : ""}
-    <button class="link" data-a="newdebt">＋ Добавить долг (кому / куда)</button>
+
+  <div class="menu">
+    <button class="mi" data-a="int"><div class="ico g">${IC.pct}</div><span>Начислены проценты</span><span class="ch">${IC.chev.replace("<svg", '<svg width="18" height="18"')}</span></button>
+    <button class="mi" data-a="spend"><div class="ico a">${IC.bag}</div><span>Трата без долга</span><span class="ch">${IC.chev.replace("<svg", '<svg width="18" height="18"')}</span></button>
+    <button class="mi" data-a="settings"><div class="ico b">${IC.target}</div><span>Цель и ставка</span><span class="ch">${IC.chev.replace("<svg", '<svg width="18" height="18"')}</span></button>
+    <button class="mi" data-a="quick"><div class="ico b">${IC.bolt}</div><span>Быстрые кнопки</span><span class="ch">${IC.chev.replace("<svg", '<svg width="18" height="18"')}</span></button>
+    <button class="mi" data-a="backup"><div class="ico b">${IC.save}</div><span>Резервная копия</span><span class="ch">${IC.chev.replace("<svg", '<svg width="18" height="18"')}</span></button>
   </div>
-  <div class="card">
-    <h2>История</h2>
-    ${shown.length ? shown.map(o => {
-      const nm = o.t === "dmod" || o.t === "dpay" ? (S.debts.find(d => d.id === o.debt) || {}).name || "" : "";
-      const amt = o.t === "set" ? "= " + rub(o.a) : o.t === "dmod" ? (o.a > 0 ? "долг +" : "долг −") + rub(Math.abs(o.a)) : (SIGN[o.t] > 0 ? "+" : "−") + rub(o.a);
-      const cls = SIGN[o.t] > 0 ? "pos" : SIGN[o.t] < 0 ? "neg" : "";
-      return `<div class="op"><div class="t"><div>${TYPES[o.t]}${nm ? ": " + esc(nm) : ""}${o.note ? " · " + esc(o.note) : ""}</div><div class="sub">${fmtD(o.d)}</div></div><b class="${cls}">${amt}</b><button class="x" data-del="${o.id}">✕</button></div>`;
-    }).join("") : `<div class="sub">Пока пусто</div>`}
-    ${ops.length > 15 ? `<button class="link" data-a="all">${showAll ? "Свернуть" : "Показать всё (" + ops.length + ")"}</button>` : ""}
-  </div>
-  <div class="grid">
-    <button class="ghost" data-a="int">＋ Проценты</button>
-    <button class="ghost" data-a="spend">Трата без долга</button>
-    <button class="ghost" data-a="settings">Цель и ставка</button>
-    <button class="ghost" data-a="backup">Резервная копия</button>
-  </div>
-  <button class="ghost" data-a="quick" style="width:100%">Быстрые кнопки для iPhone</button>
   ${CS ? "" : `<div class="note">Открыто вне Telegram — данные только в этом браузере.</div>`}`;
 }
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a],[data-del],[data-debt]");
-  if (!b) return;
+  if (!b || b.closest(".sheet")) return;
   if (b.dataset.del) return delOp(b.dataset.del);
   if (b.dataset.debt) return debtSheet(b.dataset.debt);
   const a = b.dataset.a;
@@ -220,47 +377,168 @@ document.addEventListener("click", e => {
   opSheet(a);
 });
 
-/* ---------- формы ---------- */
+/* ---------- шторка ---------- */
 const sheet = document.getElementById("sheet"), sheetIn = document.getElementById("sheetIn");
-function open(html, onOk, okText = "Сохранить") {
-  sheetIn.innerHTML = html + `<div class="err" id="err"></div><div class="acts"><button class="ghost" id="cancel">Отмена</button><button id="ok">${okText}</button></div>`;
+let sheetOk = null;
+function openSheet(html, onOk, okText = "Сохранить", cancel = true) {
+  sheetIn.innerHTML = `<div class="grab"></div>` + html + `<div class="err" id="err"></div><div class="btns">${cancel ? `<button class="btn sec" id="cancel">Отмена</button>` : ""}<button class="btn" id="ok">${okText}</button></div>`;
   sheet.classList.add("on");
-  const first = sheetIn.querySelector("input:not([type=date]):not([type=checkbox]),textarea"); if (first) setTimeout(() => first.focus(), 50);
-  document.getElementById("cancel").onclick = close;
-  document.getElementById("ok").onclick = () => {
-    const msg = onOk();
-    if (msg) document.getElementById("err").textContent = msg;
-    else { close(); save(); render(); haptic(); }
-  };
+  sheetOk = onOk;
+  if (cancel) document.getElementById("cancel").onclick = closeSheet;
+  document.getElementById("ok").onclick = submit;
+  if (tg && ver("6.1")) tg.BackButton.show();
 }
-function close() { sheet.classList.remove("on"); }
-sheet.addEventListener("click", e => { if (e.target === sheet && S) close(); });
+function submit() {
+  const msg = sheetOk();
+  if (msg) { document.getElementById("err").textContent = msg; if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error"); }
+  else { closeSheet(); save(); render(); if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success"); }
+}
+function closeSheet() { if (!S) return; sheet.classList.remove("on"); if (tg && ver("6.1")) tg.BackButton.hide(); }
+sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
+if (tg && ver("6.1")) tg.BackButton.onClick(closeSheet);
+sheetIn.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); submit(); } });
 const v = id => document.getElementById(id).value;
-const haptic = () => tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
-function toast(m) { if (tg && tg.showAlert) tg.showAlert(m); else alert(m); }
-const amountField = (lbl = "Сумма, ₽") => `<label>${lbl}</label><input id="f_a" inputmode="decimal" placeholder="0">`;
-const dateField = () => `<label>Дата</label><input id="f_d" type="date" value="${today()}">`;
+function toast(m) { if (tg && ver("6.2")) tg.showAlert(m); else alert(m); }
+const amountBig = (id = "f_a") => `<div class="amt"><input id="${id}" inputmode="decimal" placeholder="0" autocomplete="off"><span>₽</span></div>`;
+const chips = () => `<div class="chips">${[1000, 5000, 10000, 50000].map(n => `<button type="button" data-chip="${n}">+${n.toLocaleString("ru-RU")}</button>`).join("")}</div>`;
+// ширина поля суммы по тексту, чтобы ₽ стоял рядом с числом
+function fitAmt() { const f = document.getElementById("f_a"); if (f && f.closest(".amt")) f.style.width = Math.max(1.2, (f.value || f.placeholder).length * 0.95) + "ch"; }
+sheetIn.addEventListener("input", e => { if (e.target.id === "f_a") fitAmt(); });
+sheetIn.addEventListener("click", e => {
+  const c = e.target.closest("[data-chip]"); if (!c) return;
+  const f = document.getElementById("f_a"), cur = parseRub(f.value) || 0;
+  f.value = ((cur + +c.dataset.chip * 100) / 100).toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+  fitAmt();
+});
+const focusAmt = () => { fitAmt(); setTimeout(() => { const f = document.getElementById("f_a"); if (f) f.focus(); }, 220); };
 
+/* ---------- формы ---------- */
 const HINTS = {
-  dep: "Новые деньги на счёт.",
-  take: "Снял со счёта и собираетесь вернуть — растёт долг счёту.",
-  repay: "Вернули на счёт ранее снятое — долг счёту уменьшается.",
-  spend: "Снял на то, что возвращать не нужно (как поездка) — в долг не идёт.",
-  int: "Проценты от банка.",
-  set: "Введите, сколько сейчас на счёте по приложению банка. Остаток станет таким, долг не изменится."
+  dep: "Новые деньги на счёт",
+  take: "Снял и собираешься вернуть — растёт долг счёту",
+  repay: "Вернул на счёт ранее снятое — долг уменьшается",
+  spend: "Снял на то, что возвращать не нужно",
+  int: "Проценты от банка",
+  set: "Сколько сейчас на счёте по приложению банка. Долг не меняется"
 };
+const SEG = ["dep", "take", "spend", "repay"];
+const SEGN = { dep: "Пополнил", take: "Снял", spend: "Трата", repay: "Вернул" };
 function opSheet(t, pre) {
-  open(`<h3>${TYPES[t]}</h3><div class="sub">${HINTS[t]}</div>
-    ${amountField(t === "set" ? "Остаток на счёте, ₽" : "Сумма, ₽")}
-    ${dateField()}
-    ${t === "set" ? "" : `<label>${t === "take" || t === "spend" ? "На что" : "Комментарий"}</label><input id="f_n" placeholder="необязательно">`}`,
+  const seg = SEG.includes(t) ? `<div class="seg">${SEG.map(s => `<button type="button" data-seg="${s}" class="${s === t ? "on" : ""}">${SEGN[s]}</button>`).join("")}</div>` : "";
+  openSheet(`<h3 id="f_title">${TYPES[t]}</h3>${seg}<div class="hint" id="f_hint">${HINTS[t]}</div>
+    ${amountBig()}${t === "set" ? "" : chips()}
+    <div class="${t === "set" ? "" : "two"}"><div><label>Дата</label><input id="f_d" type="date" value="${today()}"></div>
+    ${t === "set" ? "" : `<div><label id="f_nl">${t === "take" || t === "spend" ? "На что" : "Комментарий"}</label><input id="f_n" placeholder="необязательно"></div>`}</div>`,
   () => {
     const a = parseRub(v("f_a")), d = v("f_d");
-    if (!(a > 0) && !(t === "set" && a === 0)) return "Введите сумму";
-    if (!d) return "Укажите дату";
+    if (!(a > 0) && !(t === "set" && a === 0)) return "Введи сумму";
+    if (!d) return "Укажи дату";
     S.ops.push({ id: uid(), d, t, a, note: t === "set" ? "" : v("f_n").trim() });
   });
-  if (pre > 0) document.getElementById("f_a").value = (pre / 100).toString().replace(".", ",");
+  sheetIn.querySelectorAll("[data-seg]").forEach(b => b.onclick = () => {
+    t = b.dataset.seg;
+    sheetIn.querySelectorAll("[data-seg]").forEach(x => x.classList.toggle("on", x === b));
+    document.getElementById("f_title").textContent = TYPES[t];
+    document.getElementById("f_hint").textContent = HINTS[t];
+    document.getElementById("f_nl").textContent = t === "take" || t === "spend" ? "На что" : "Комментарий";
+  });
+  if (pre > 0) document.getElementById("f_a").value = (pre / 100).toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+  focusAmt();
+}
+function delOp(id) {
+  const o = S.ops.find(x => x.id === id); if (!o) return;
+  const go = ok => { if (!ok) return; S.ops = S.ops.filter(x => x.id !== id); save(); render(); };
+  const q = `Удалить «${TYPES[o.t]} ${rub(Math.abs(o.a))}» (${fmtD(o.d)})?`;
+  if (tg && ver("6.2")) tg.showConfirm(q, go); else go(confirm(q));
+}
+function newDebtSheet() {
+  openSheet(`<h3>Новый долг</h3><div class="hint">Кому или куда должен — человеку, кредитке. Остаток счёта не меняется</div>
+    ${amountBig()}
+    <label>Кому / куда</label><input id="f_name" placeholder="Например: Саша, кредитка">
+    <label>Дата</label><input id="f_d" type="date" value="${today()}">`,
+  () => {
+    const name = v("f_name").trim(), a = parseRub(v("f_a")), d = v("f_d");
+    if (!(a > 0)) return "Введи сумму";
+    if (!name) return "Напиши, кому или куда";
+    const id = uid(); S.debts.push({ id, name });
+    S.ops.push({ id: uid(), d, t: "dmod", debt: id, a, note: "" });
+  });
+  focusAmt();
+}
+function debtSheet(id) {
+  if (id === SELF) return toast("Долг счёту меняется сам: «Снял» увеличивает его, «Вернул» уменьшает.");
+  const dd = S.debts.find(x => x.id === id); if (!dd) return;
+  const cur = calc().debt[id] || 0;
+  openSheet(`<h3>${esc(dd.name)}</h3><div class="hint">Сейчас должен ${rub(cur)}</div>
+    <div class="seg"><button type="button" data-k="pay" class="on">Отдал</button><button type="button" data-k="more">Занял ещё</button><button type="button" data-k="rm">Удалить</button></div>
+    <div id="f_box">${amountBig()}
+    <label>Дата</label><input id="f_d" type="date" value="${today()}">
+    <label class="chk" id="f_accl"><input type="checkbox" id="f_acc"> отдал деньгами со счёта-копилки</label></div>`,
+  () => {
+    if (k === "rm") { S.ops = S.ops.filter(o => o.debt !== id); S.debts = S.debts.filter(x => x.id !== id); return; }
+    const a = parseRub(v("f_a")), d = v("f_d");
+    if (!(a > 0)) return "Введи сумму";
+    if (k === "more") S.ops.push({ id: uid(), d, t: "dmod", debt: id, a, note: "" });
+    else if (document.getElementById("f_acc").checked) S.ops.push({ id: uid(), d, t: "dpay", debt: id, a, note: "" });
+    else S.ops.push({ id: uid(), d, t: "dmod", debt: id, a: -a, note: "" });
+  });
+  let k = "pay";
+  sheetIn.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+    k = b.dataset.k;
+    sheetIn.querySelectorAll("[data-k]").forEach(x => x.classList.toggle("on", x === b));
+    document.getElementById("f_box").style.display = k === "rm" ? "none" : "";
+    document.getElementById("f_accl").style.display = k === "pay" ? "" : "none";
+    document.getElementById("ok").textContent = k === "rm" ? "Удалить долг" : "Сохранить";
+  });
+  focusAmt();
+}
+function settingsSheet() {
+  openSheet(`<h3>Цель и ставка</h3>
+    <label>Цель, ₽</label><input id="f_g" inputmode="decimal" value="${rub(S.goal.amount, false)}">
+    <div class="two"><div><label>К дате</label><input id="f_gd" type="date" value="${S.goal.date}"></div>
+    <div><label>Ставка, % годовых</label><input id="f_r" inputmode="decimal" value="${String(S.rate).replace(".", ",")}"></div></div>`,
+  () => {
+    const g = parseRub(v("f_g")), gd = v("f_gd"), r = parseFloat(v("f_r").replace(",", "."));
+    if (!(g > 0) || !gd || !(r >= 0)) return "Проверь поля";
+    S.goal = { amount: g, date: gd }; S.rate = r;
+  });
+}
+function backupSheet() {
+  const json = JSON.stringify(S);
+  openSheet(`<h3>Резервная копия</h3>
+    <div class="hint">Скопируй текст и сохрани в «Избранное» Telegram. Чтобы восстановить — вставь сохранённый текст и нажми «Восстановить».</div>
+    <label>Данные</label><textarea id="f_j">${esc(json)}</textarea>
+    <button class="lnk" id="copy">Скопировать</button>`,
+  () => {
+    const t = v("f_j").trim();
+    if (t === json) return;
+    try {
+      const n = JSON.parse(t);
+      if (!n || !Array.isArray(n.ops) || !Array.isArray(n.debts) || !n.goal) return "Это не копия копилки";
+      S = n;
+    } catch (e) { return "Не получилось прочитать текст"; }
+  }, "Восстановить");
+  document.getElementById("copy").onclick = () => copy(json, "Скопировано");
+}
+function copy(s, msg) {
+  (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => toast(msg), () => toast(s));
+}
+function setupSheet() {
+  openSheet(`<h3>Начнём</h3><div class="hint">Один раз введи стартовые цифры — дальше всё меняется операциями</div>
+    <label>Сейчас на счёте, ₽</label>${amountBig()}
+    <label>Уже должен счёту (снял и не вернул), ₽</label><input id="f_debt" inputmode="decimal" placeholder="0">
+    <label>Цель, ₽</label><input id="f_g" inputmode="decimal" value="1 000 000">
+    <div class="two"><div><label>К дате</label><input id="f_gd" type="date" value="2027-05-16"></div>
+    <div><label>Ставка, % годовых</label><input id="f_r" inputmode="decimal" value="10"></div></div>`,
+  () => {
+    const a = parseRub(v("f_a")), debt = parseRub(v("f_debt") || "0"), g = parseRub(v("f_g")), gd = v("f_gd"), r = parseFloat(v("f_r").replace(",", "."));
+    if (!(a >= 0)) return "Введи остаток";
+    if (!(debt >= 0)) return "Проверь долг";
+    if (!(g > 0) || !gd || !(r >= 0)) return "Проверь цель и ставку";
+    const d = today();
+    S = { goal: { amount: g, date: gd }, rate: r, debts: [{ id: SELF, name: "Счёту-копилке" }], ops: [{ id: uid(), d, t: "set", a, note: "" }] };
+    if (debt > 0) S.ops.push({ id: uid(), d, t: "dmod", debt: SELF, a: debt, note: "" });
+  }, "Начать", false);
 }
 
 /* ---------- быстрые ссылки: t.me/<бот>?startapp=dep_5000 (или dep_5000_50 — с копейками) ---------- */
@@ -274,105 +552,14 @@ function startParam() {
 }
 function quickSheet() {
   const link = t => `https://t.me/${BOT}?startapp=${t}`;
-  open(`<h3>Быстрые кнопки</h3>
-    <div class="sub">Ссылка открывает копилку сразу на нужной форме. Если в конце дописать сумму (<b>_5000</b>), она подставится сама.</div>
-    ${QUICK.map(([t, n]) => `<div class="row"><span>${n}</span><button class="small ghost" data-copy="${link(t)}">Копировать ссылку</button></div>`).join("")}
-    <div class="note">На iPhone: «Команды» → новая команда → «Запросить ввод» (число) → «Открыть URL»
-      <b>https://t.me/${BOT}?startapp=dep_</b> + «Ввод» → «На экран Домой». Так же можно повесить на кнопку действия или двойной тап по задней крышке.</div>
-    ${tg && tg.addToHomeScreen && tg.isVersionAtLeast("8.0") ? `<button class="ghost" id="home" style="width:100%;margin-top:10px">Иконка копилки на экран «Домой»</button>` : ""}`,
-  () => {}, "Готово");
-  document.getElementById("cancel").style.display = "none";
-  sheetIn.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => {
-    const s = b.dataset.copy;
-    (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => toast("Скопировано:\n" + s), () => toast(s));
-  });
+  openSheet(`<h3>Быстрые кнопки</h3>
+    <div class="hint">Ссылка открывает копилку сразу на нужной форме. Допиши сумму в конце (<b>_5000</b>) — подставится сама</div>
+    <div style="margin-top:8px">${QUICK.map(([t, n]) => `<div class="qrow"><span>${n}</span><button type="button" data-copy="${link(t)}">Копировать</button></div>`).join("")}</div>
+    <div class="tip">iPhone: «Команды» → «Запросить ввод» (число) → «Открыть URL» <b>https://t.me/${BOT}?startapp=dep_</b> + «Ввод» → «На экран Домой»</div>
+    ${tg && tg.addToHomeScreen && ver("8.0") ? `<button class="btn sec" id="home" style="width:100%;margin-top:12px">Иконка на экран «Домой»</button>` : ""}`,
+  () => {}, "Готово", false);
+  sheetIn.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy(b.dataset.copy, "Скопировано"));
   const h = document.getElementById("home"); if (h) h.onclick = () => tg.addToHomeScreen();
-}
-function delOp(id) {
-  const o = S.ops.find(x => x.id === id); if (!o) return;
-  const go = ok => { if (!ok) return; S.ops = S.ops.filter(x => x.id !== id); save(); render(); };
-  const q = `Удалить запись «${TYPES[o.t]} ${rub(o.a)}» от ${fmtD(o.d)}?`;
-  if (tg && tg.showConfirm && tg.isVersionAtLeast("6.2")) tg.showConfirm(q, go); else go(confirm(q));
-}
-function newDebtSheet() {
-  open(`<h3>Новый долг</h3><div class="sub">Кому или куда вы должны — человеку, кредитке и т. п. Остаток на счёте не меняется.</div>
-    <label>Кому / куда</label><input id="f_name" placeholder="Например: Саша, кредитка">
-    ${amountField("Сколько должен, ₽")}${dateField()}`,
-  () => {
-    const name = v("f_name").trim(), a = parseRub(v("f_a")), d = v("f_d");
-    if (!name) return "Напишите, кому или куда";
-    if (!(a > 0)) return "Введите сумму";
-    const id = uid(); S.debts.push({ id, name });
-    S.ops.push({ id: uid(), d, t: "dmod", debt: id, a, note: "" });
-  });
-}
-function debtSheet(id) {
-  if (id === SELF) return toast("Долг счёту меняется сам: «Снял» в долг увеличивает его, «Вернул долг» уменьшает.");
-  const dd = S.debts.find(x => x.id === id); if (!dd) return;
-  const cur = calc().debt[id] || 0;
-  open(`<h3>${esc(dd.name)}</h3><div class="sub">Сейчас: ${rub(cur)}</div>
-    <label>Что произошло</label>
-    <select id="f_k"><option value="pay">Отдал часть / весь долг</option><option value="more">Занял ещё</option><option value="rm">Удалить этот долг совсем</option></select>
-    ${amountField()}${dateField()}
-    <label class="chk"><input type="checkbox" id="f_acc"> отдал деньгами со счёта-копилки</label>`,
-  () => {
-    const k = v("f_k");
-    if (k === "rm") { S.ops = S.ops.filter(o => o.debt !== id); S.debts = S.debts.filter(x => x.id !== id); return; }
-    const a = parseRub(v("f_a")), d = v("f_d");
-    if (!(a > 0)) return "Введите сумму";
-    if (k === "more") S.ops.push({ id: uid(), d, t: "dmod", debt: id, a, note: "" });
-    else if (document.getElementById("f_acc").checked) S.ops.push({ id: uid(), d, t: "dpay", debt: id, a, note: "" });
-    else S.ops.push({ id: uid(), d, t: "dmod", debt: id, a: -a, note: "" });
-  });
-}
-function settingsSheet() {
-  open(`<h3>Цель и ставка</h3>
-    <label>Цель, ₽</label><input id="f_g" inputmode="decimal" value="${S.goal.amount / 100}">
-    <label>К дате</label><input id="f_gd" type="date" value="${S.goal.date}">
-    <label>Ставка по счёту, % годовых</label><input id="f_r" inputmode="decimal" value="${S.rate}">`,
-  () => {
-    const g = parseRub(v("f_g")), gd = v("f_gd"), r = parseFloat(v("f_r").replace(",", "."));
-    if (!(g > 0) || !gd || !(r >= 0)) return "Проверьте поля";
-    S.goal = { amount: g, date: gd }; S.rate = r;
-  });
-}
-function backupSheet() {
-  const json = JSON.stringify(S);
-  open(`<h3>Резервная копия</h3>
-    <div class="sub">Скопируйте текст и сохраните, например, в «Избранное» Telegram. Чтобы восстановить — вставьте сюда сохранённый текст и нажмите «Восстановить».</div>
-    <textarea id="f_j">${esc(json)}</textarea>
-    <button class="link" id="copy">Скопировать</button>`,
-  () => {
-    const t = v("f_j").trim();
-    if (t === json) return;
-    try {
-      const n = JSON.parse(t);
-      if (!n || !Array.isArray(n.ops) || !Array.isArray(n.debts) || !n.goal) return "Это не копия копилки";
-      S = n;
-    } catch (e) { return "Не получилось прочитать текст"; }
-  }, "Восстановить");
-  document.getElementById("copy").onclick = () => {
-    const ta = document.getElementById("f_j"); ta.select();
-    (navigator.clipboard ? navigator.clipboard.writeText(json) : Promise.reject()).then(() => toast("Скопировано"), () => { document.execCommand("copy"); toast("Скопировано"); });
-  };
-}
-function setupSheet() {
-  open(`<h3>Начнём</h3><div class="sub">Один раз введите стартовые цифры. Потом всё меняется операциями.</div>
-    ${amountField("Сейчас на счёте, ₽")}
-    <label>Уже должен счёту (снял и не вернул), ₽</label><input id="f_debt" inputmode="decimal" placeholder="0">
-    <label>Цель, ₽</label><input id="f_g" inputmode="decimal" value="1000000">
-    <label>К дате</label><input id="f_gd" type="date" value="2027-05-16">
-    <label>Ставка по счёту, % годовых</label><input id="f_r" inputmode="decimal" value="10">`,
-  () => {
-    const a = parseRub(v("f_a")), debt = parseRub(v("f_debt") || "0"), g = parseRub(v("f_g")), gd = v("f_gd"), r = parseFloat(v("f_r").replace(",", "."));
-    if (!(a >= 0)) return "Введите остаток";
-    if (!(debt >= 0)) return "Проверьте долг";
-    if (!(g > 0) || !gd || !(r >= 0)) return "Проверьте цель и ставку";
-    const d = today();
-    S = { goal: { amount: g, date: gd }, rate: r, debts: [{ id: SELF, name: "Счёту-копилке" }], ops: [{ id: uid(), d, t: "set", a, note: "" }] };
-    if (debt > 0) S.ops.push({ id: uid(), d, t: "dmod", debt: SELF, a: debt, note: "" });
-  }, "Начать");
-  document.getElementById("cancel").style.display = "none";
 }
 
 load().then(x => {
@@ -382,3 +569,4 @@ load().then(x => {
 });
 </script>
 </body>
+</html>
