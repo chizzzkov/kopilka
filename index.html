@@ -96,7 +96,8 @@ main{max-width:520px;margin:0 auto;padding:10px 14px calc(28px + env(safe-area-i
 .debt .t{flex:1;min-width:0}
 .debt .t div:first-child{font-weight:600}
 .dbar{height:6px;background:var(--card2);border-radius:4px;margin-top:7px;overflow:hidden}
-.dbar i{display:block;height:100%;background:linear-gradient(90deg,var(--exp),var(--amb));border-radius:4px}
+.dbar i{display:block;height:100%;background:var(--inc);border-radius:4px;min-width:0}
+.dsub{font-size:12px;color:var(--hint);margin-top:4px}
 .debt b{font-weight:800}
 .tip{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--hint);margin-top:8px}
 .tip b{color:var(--tx)}
@@ -282,7 +283,8 @@ const debtName = id => id === SELF ? "Копилке" : (S.debts.find(d => d.id 
 function calc() {
   const ops = [...S.ops].sort(byDate);
   let bal = 0; const debt = {}; S.debts.forEach(d => debt[d.id] = 0);
-  const add = (id, a) => debt[id] = (debt[id] || 0) + a;
+  const up = {}, down = {};  // сколько всего занято и сколько отдано — для шкалы погашения
+  const add = (id, a) => { debt[id] = (debt[id] || 0) + a; if (a > 0) up[id] = (up[id] || 0) + a; else down[id] = (down[id] || 0) - a; };
   for (const o of ops) {
     if (o.t === "dep" || o.t === "int") bal += o.a;
     else if (o.t === "take") { bal -= o.a; add(o.debt || SELF, o.a); }
@@ -299,7 +301,7 @@ function calc() {
     else if (o.t === "take" || o.t === "spend" || o.t === "dpay") net30 -= o.a;
   }
   const start = ops.find(o => o.t === "set");
-  return { bal, debt, net30, start };
+  return { bal, debt, net30, start, up, down };
 }
 
 /* ---------- экран ---------- */
@@ -324,7 +326,7 @@ function ring(pct, planPct) {
 function render() {
   const app = document.getElementById("app");
   if (!S) { app.innerHTML = ""; return setupSheet(); }
-  const { bal, debt, net30, start } = calc();
+  const { bal, debt, net30, start, up, down } = calc();
   const G = S.goal.amount, left = Math.max(0, G - bal);
   const days = Math.max(1, daysBetween(today(), S.goal.date));
   const r = S.rate / 100;
@@ -345,7 +347,6 @@ function render() {
   const selfDebt = debt[SELF] || 0;
   const debtRows = [...(selfDebt ? [{ id: SELF, name: "Копилке (сам себе)" }] : []), ...S.debts.filter(d => d.id !== SELF)];
   const totalDebt = Object.values(debt).reduce((a, b) => a + Math.max(0, b), 0);
-  const maxDebt = Math.max(1, ...Object.values(debt));
   const ops = [...S.ops].sort((x, y) => -byDate(x, y));
   const shown = showAll ? ops : ops.slice(0, 12);
 
@@ -393,7 +394,7 @@ function render() {
 
   <div class="card">
     <div class="ttl"><h2>Долги</h2><span class="num">${rub(totalDebt)}</span></div>
-    ${debtRows.length ? debtRows.map(d => { const a = debt[d.id] || 0; return `<div class="debt" data-debt="${d.id}"><div class="ico ${d.id === SELF ? "g" : "v"}">${d.id === SELF ? IC.piggy : IC.user}</div><div class="t"><div>${esc(d.name)}</div>${a > 0 ? `<div class="dbar"><i style="width:${(a / maxDebt * 100).toFixed(1)}%"></i></div>` : ""}</div><b class="num ${a > 0 ? "neg" : "pos"}">${rub(a)}</b></div>`; }).join("") : `<div class="empty">Долгов нет 🎉</div>`}
+    ${debtRows.length ? debtRows.map(d => { const a = debt[d.id] || 0; return `<div class="debt" data-debt="${d.id}"><div class="ico ${d.id === SELF ? "g" : "v"}">${d.id === SELF ? IC.piggy : IC.user}</div><div class="t"><div>${esc(d.name)}</div>${(up[d.id] || 0) > 0 ? `<div class="dbar"><i style="width:${Math.min(100, (down[d.id] || 0) / up[d.id] * 100).toFixed(1)}%"></i></div><div class="dsub">${a <= 0 ? "погашен полностью" : "отдано " + rub(Math.min(down[d.id] || 0, up[d.id])) + " из " + rub(up[d.id])}</div>` : ""}</div><b class="num ${a > 0 ? "neg" : "pos"}">${rub(a)}</b></div>`; }).join("") : `<div class="empty">Долгов нет 🎉</div>`}
     ${totalDebt > 0 ? `<div class="tip">Вернёшь все долги — будет <b class="num">${rub(bal + totalDebt)}</b></div>` : ""}
   </div>
 
