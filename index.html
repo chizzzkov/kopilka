@@ -202,6 +202,7 @@ function render() {
     <button class="ghost" data-a="settings">Цель и ставка</button>
     <button class="ghost" data-a="backup">Резервная копия</button>
   </div>
+  <button class="ghost" data-a="quick" style="width:100%">Быстрые кнопки для iPhone</button>
   ${CS ? "" : `<div class="note">Открыто вне Telegram — данные только в этом браузере.</div>`}`;
 }
 
@@ -215,6 +216,7 @@ document.addEventListener("click", e => {
   if (a === "newdebt") return newDebtSheet();
   if (a === "settings") return settingsSheet();
   if (a === "backup") return backupSheet();
+  if (a === "quick") return quickSheet();
   opSheet(a);
 });
 
@@ -247,7 +249,7 @@ const HINTS = {
   int: "Проценты от банка.",
   set: "Введите, сколько сейчас на счёте по приложению банка. Остаток станет таким, долг не изменится."
 };
-function opSheet(t) {
+function opSheet(t, pre) {
   open(`<h3>${TYPES[t]}</h3><div class="sub">${HINTS[t]}</div>
     ${amountField(t === "set" ? "Остаток на счёте, ₽" : "Сумма, ₽")}
     ${dateField()}
@@ -258,6 +260,33 @@ function opSheet(t) {
     if (!d) return "Укажите дату";
     S.ops.push({ id: uid(), d, t, a, note: t === "set" ? "" : v("f_n").trim() });
   });
+  if (pre > 0) document.getElementById("f_a").value = (pre / 100).toString().replace(".", ",");
+}
+
+/* ---------- быстрые ссылки: t.me/<бот>?startapp=dep_5000 (или dep_5000_50 — с копейками) ---------- */
+const BOT = "s1eepzfinancebot";
+const QUICK = [["dep", "Пополнил"], ["take", "Снял в долг"], ["repay", "Вернул долг"], ["spend", "Трата без долга"], ["set", "Сверить остаток"]];
+function startParam() {
+  const p = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get("startapp") || "";
+  const m = /^(dep|take|repay|spend|int|set)(?:_(\d+)(?:_(\d{1,2}))?)?$/.exec(p);
+  if (!m) return null;
+  return { t: m[1], a: m[2] ? +m[2] * 100 + (m[3] ? +m[3].padEnd(2, "0") : 0) : 0 };
+}
+function quickSheet() {
+  const link = t => `https://t.me/${BOT}?startapp=${t}`;
+  open(`<h3>Быстрые кнопки</h3>
+    <div class="sub">Ссылка открывает копилку сразу на нужной форме. Если в конце дописать сумму (<b>_5000</b>), она подставится сама.</div>
+    ${QUICK.map(([t, n]) => `<div class="row"><span>${n}</span><button class="small ghost" data-copy="${link(t)}">Копировать ссылку</button></div>`).join("")}
+    <div class="note">На iPhone: «Команды» → новая команда → «Запросить ввод» (число) → «Открыть URL»
+      <b>https://t.me/${BOT}?startapp=dep_</b> + «Ввод» → «На экран Домой». Так же можно повесить на кнопку действия или двойной тап по задней крышке.</div>
+    ${tg && tg.addToHomeScreen && tg.isVersionAtLeast("8.0") ? `<button class="ghost" id="home" style="width:100%;margin-top:10px">Иконка копилки на экран «Домой»</button>` : ""}`,
+  () => {}, "Готово");
+  document.getElementById("cancel").style.display = "none";
+  sheetIn.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => {
+    const s = b.dataset.copy;
+    (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => toast("Скопировано:\n" + s), () => toast(s));
+  });
+  const h = document.getElementById("home"); if (h) h.onclick = () => tg.addToHomeScreen();
 }
 function delOp(id) {
   const o = S.ops.find(x => x.id === id); if (!o) return;
@@ -346,6 +375,10 @@ function setupSheet() {
   document.getElementById("cancel").style.display = "none";
 }
 
-load().then(x => { S = x; render(); });
+load().then(x => {
+  S = x; render();
+  const q = startParam();
+  if (S && q) opSheet(q.t, q.a);
+});
 </script>
 </body>
