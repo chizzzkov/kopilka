@@ -305,7 +305,7 @@ function calc() {
 const TYPES = { dep: "Пополнение", int: "Проценты", take: "Взял в долг", spend: "Трата", repay: "Вернул долг", set: "Сверка остатка", dmod: "Долг", dpay: "Отдал долг" };
 const SIGN = { dep: 1, int: 1, repay: 1, take: -1, spend: -1, dpay: -1, set: 0, dmod: 0 };
 const OPICO = { dep: ["plus", "g"], int: ["pct", "g"], repay: ["back", "g"], take: ["hand", "r"], spend: ["bag", "r"], dpay: ["user", "r"], set: ["scale", "b"], dmod: ["user", "v"] };
-let showAll = false, firstPaint = true;
+let showAll = false, showClosed = false, firstPaint = true;
 
 function ring(pct, planPct) {
   const R = 86, C = 2 * Math.PI * R, p = Math.max(0, Math.min(1, pct / 100));
@@ -343,6 +343,10 @@ function render() {
   const diff = plan == null ? 0 : bal - plan;
   const selfDebt = debt[SELF] || 0;
   const debtRows = [...(selfDebt ? [{ id: SELF, name: "Копилке (сам себе)" }] : []), ...S.debts.filter(d => d.id !== SELF)];
+  // закрытые (был долг, всё вернул) — скрыты, по ссылке «Показать закрытые»
+  const closed = d => (debt[d.id] || 0) <= 0 && (up[d.id] || 0) > 0;
+  const nClosed = debtRows.filter(closed).length;
+  const debtShown = showClosed ? debtRows : debtRows.filter(d => !closed(d));
   const totalDebt = Object.values(debt).reduce((a, b) => a + Math.max(0, b), 0);
   const ops = [...S.ops].sort((x, y) => -byDate(x, y));
   const shown = showAll ? ops : ops.slice(0, 12);
@@ -391,7 +395,8 @@ function render() {
 
   <div class="card">
     <div class="ttl"><h2>Долги</h2><span class="num">${rub(totalDebt)}</span></div>
-    ${debtRows.length ? debtRows.map(d => { const a = debt[d.id] || 0; return `<div class="debt" data-debt="${d.id}"><div class="ico ${d.id === SELF ? "g" : "v"}">${d.id === SELF ? IC.piggy : IC.user}</div><div class="t"><div>${esc(d.name)}</div>${(up[d.id] || 0) > 0 ? `<div class="dbar"><i style="width:${Math.min(100, (down[d.id] || 0) / up[d.id] * 100).toFixed(1)}%"></i></div><div class="dsub">${a <= 0 ? "погашен полностью" : "отдано " + rub(Math.min(down[d.id] || 0, up[d.id])) + " из " + rub(up[d.id])}</div>` : ""}</div><b class="num ${a > 0 ? "neg" : "pos"}">${rub(a)}</b></div>`; }).join("") : `<div class="empty">Долгов нет 🎉</div>`}
+    ${debtShown.length ? debtShown.map(d => { const a = debt[d.id] || 0; return `<div class="debt" data-debt="${d.id}"><div class="ico ${d.id === SELF ? "g" : "v"}">${d.id === SELF ? IC.piggy : IC.user}</div><div class="t"><div>${esc(d.name)}</div>${(up[d.id] || 0) > 0 ? `<div class="dbar"><i style="width:${Math.min(100, (down[d.id] || 0) / up[d.id] * 100).toFixed(1)}%"></i></div><div class="dsub">${a <= 0 ? "погашен полностью" : "отдано " + rub(Math.min(down[d.id] || 0, up[d.id])) + " из " + rub(up[d.id])}</div>` : ""}</div><b class="num ${a > 0 ? "neg" : "pos"}">${rub(a)}</b></div>`; }).join("") : `<div class="empty">Долгов нет 🎉</div>`}
+    ${nClosed ? `<button class="lnk" data-a="closed">${showClosed ? "Скрыть закрытые" : `Показать закрытые (${nClosed})`}</button>` : ""}
     ${totalDebt > 0 ? `<div class="tip">Вернёшь все долги — будет <b class="num">${rub(bal + totalDebt)}</b></div>` : ""}
   </div>
 
@@ -425,6 +430,7 @@ document.addEventListener("click", e => {
   if (b.dataset.debt) return debtSheet(b.dataset.debt);
   const a = b.dataset.a;
   if (a === "all") { showAll = !showAll; return render(); }
+  if (a === "closed") { showClosed = !showClosed; return render(); }
   if (a === "in") return opSheet("dep");
   if (a === "out") return opSheet("take");
   if (a === "newdebt") return newDebtSheet();
